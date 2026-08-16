@@ -36,14 +36,14 @@
 2. Assignment 2 (node.go)
 
 ```go
-    nodeSize := nodeHeaderSize + uint32(keyLength) + valueLength
+    nodeSize := nodeHeaderSize + uint32(keyLength) + uint32(valueLength)
 ``
 
 3. Assignment 3 (node.go)
 
 ```go
     binary.LittleEndian.PutUint16(arena.buffer[offset+keyLengthOffset:], keyLength)
-    binary.LittleEndian.PutUint32(arena.buffer[offset+valueLengthOffset:], valueLength)
+    binary.LittleEndian.PutUint16(arena.buffer[offset+valueLengthOffset:], valueLength)
 ```
 
 4. Assignment 4 (node.go)
