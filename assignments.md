@@ -42,15 +42,15 @@
 3. Assignment 3 (node.go)
 
 ```go
-    binary.LittleEndian.PutUint16(arena.buffer[offset+keyLenOffset:], keyLength)
-    binary.LittleEndian.PutUint32(arena.buffer[offset+valLenOffset:], valueLength)
+    binary.LittleEndian.PutUint16(arena.buffer[offset+keyLengthOffset:], keyLength)
+    binary.LittleEndian.PutUint32(arena.buffer[offset+valueLengthOffset:], valueLength)
 ```
 
 4. Assignment 4 (node.go)
 
 ```go
     copy(arena.buffer[keyStart:keyEnd], encodedKey)
-    copy(arena.buffer[keyEnd:valEnd], valBytes)
+    copy(arena.buffer[keyEnd:valueEnd], valBytes)
 ```
 
 5. Assignment 5 (node.go)
