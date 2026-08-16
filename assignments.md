@@ -9,13 +9,39 @@
 2. Assignment 2
 
 ```go
-    memtable.Set(key, kv.EmptyValue)
+    memtable.entries.Put(key, value)
 ```
 
 3. Assignment 3
 
 ```go
-    memtable.entries.Put(key, value)
+    value, ok := memtable.entries.Get(key)
+    if !ok || value.IsEmpty() {
+        return kv.EmptyValue, false
+    }
+    return value, true
+```
+
+#### Arena + SortedLinkedList Assignments
+
+1. Assignment 1
+
+```go
+    nodeHeaderSize + uint32(keyLength) + valueLength
+```
+
+2. Assignment 2
+
+```go
+    binary.LittleEndian.PutUint16(arena.buffer[offset+keyLenOffset:], keyLength)
+    binary.LittleEndian.PutUint32(arena.buffer[offset+valLenOffset:], valueLength)
+```
+
+3. Assignment 3
+
+```go
+    copy(arena.buffer[keyStart:keyEnd], encodedKey)
+    copy(arena.buffer[keyEnd:valEnd], valBytes)
 ```
 
 #### WAL Assignments

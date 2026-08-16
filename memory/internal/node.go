@@ -26,29 +26,41 @@ type Node struct {
 // newNode allocates space in the arena and serializes the header, key, and value.
 func newNode(arena *Arena, key kv.Key, value kv.Value) (Node, error) {
 	encodedKey := key.EncodedBytes()
-	valBytes := value.Bytes()
+	valueBytes := value.Bytes()
 
+	//Assignment 1
+	//Step 1: Identify the total nodeSize.
+	//Hint, Each node is a composition of Key & Value.
+	//Key and Value are variable length data types, so you should be able to encode them in such a way,
+	//that you are able to decode the actual key.
 	keyLength := uint16(len(encodedKey))
-	valLength := uint32(len(valBytes))
-	nodeSize := nodeHeaderSize + uint32(keyLength) + valLength
+	valueLength := uint32(len(valueBytes))
+	nodeSize := nodeHeaderSize + uint32(keyLength) + valueLength
 
+	//Question: Are you really allocating or just asking for the node offset?
 	offset, err := arena.allocate(nodeSize)
 	if err != nil {
 		return Node{offset: nullOffset, arena: arena}, err
 	}
 
 	// 1. Serialize fixed header fields
-	binary.LittleEndian.PutUint16(arena.buffer[offset+keyLenOffset:offset+keyLenOffset+keyLengthSize], keyLength)
-	binary.LittleEndian.PutUint32(arena.buffer[offset+valLenOffset:offset+valLenOffset+valLengthSize], valLength)
-	binary.LittleEndian.PutUint32(arena.buffer[offset+nextOffsetOffset:offset+nextOffsetOffset+nextOffsetSize], nullOffset)
+
+	// Assignment 2
+	// Step 1: Encode the key length in the byte array.
+	// Step 2: Encode the value length in the byte array.
+	// Hint, look at the Binary Layout of a Node in the same file.
+	binary.LittleEndian.PutUint16(arena.buffer[:], keyLength)
+	binary.LittleEndian.PutUint32(arena.buffer[:], valueLength)
+	binary.LittleEndian.PutUint32(arena.buffer[offset+nextOffsetOffset:], nullOffset)
 
 	// 2. Serialize variable payload fields (Key bytes followed by Value bytes)
 	keyStart := offset + nodeHeaderSize
 	keyEnd := keyStart + uint32(keyLength)
-	valEnd := keyEnd + valLength
+	valueEnd := keyEnd + valueLength
 
-	copy(arena.buffer[keyStart:keyEnd], encodedKey)
-	copy(arena.buffer[keyEnd:valEnd], valBytes)
+	// Assignment 3
+	//Step 1: Copy the actual key.
+	//Step 2: Copy the actual value.
 
 	return Node{offset: offset, arena: arena}, nil
 }
