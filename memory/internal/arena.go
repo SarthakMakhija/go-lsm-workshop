@@ -46,7 +46,7 @@ var (
 // Arena provides monotonic bump allocation within a fixed byte buffer.
 type Arena struct {
 	buffer     []byte
-	nextOffset atomic.Uint32
+	nextOffset atomic.Uint32 //this needs protection (mutex Vs atomic)
 }
 
 // NewArena allocates the backing byte slice and reserves offset 0 for null.
@@ -73,11 +73,15 @@ func (arena *Arena) allocate(size uint32) (uint32, error) {
 	//Assignment 1
 	for {
 		//Step 1: Load the nextOffset atomically and call it possibleNextOffset
+		possibleNextOffset := arena.nextOffset.Load()
 		if int64(possibleNextOffset+alignedSize) > int64(len(arena.buffer)) {
 			return nullOffset, ErrArenaFull
 		}
 		//Step 2: Atomically replace possibleNextOffset with possibleNextOffset+alignedSize
 		//Hint, Look for appropriate methods in atomic.Uint32 (nextOffset is of type atomic.Uint32)
+		if arena.nextOffset.CompareAndSwap(possibleNextOffset, possibleNextOffset+alignedSize) {
+			return possibleNextOffset, nil
+		}
 	}
 }
 

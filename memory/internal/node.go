@@ -3,6 +3,8 @@ package internal
 import (
 	"encoding/binary"
 	"go-lsm-workshop/kv"
+	"sync/atomic"
+	"unsafe"
 )
 
 /**
@@ -35,7 +37,7 @@ func newNode(arena *Arena, key kv.Key, value kv.Value) (Node, error) {
 	//that you are able to decode the actual key.
 	keyLength := uint16(len(encodedKey))
 	valueLength := uint16(len(valueBytes))
-	nodeSize :=
+	nodeSize := nodeHeaderSize + uint32(keyLength) + uint32(valueLength)
 
 	//Question: Are you really allocating or just asking for the node offset?
 	offset, err := arena.allocate(nodeSize)
@@ -49,8 +51,8 @@ func newNode(arena *Arena, key kv.Key, value kv.Value) (Node, error) {
 	// Step 1: Encode the key length in the byte array.
 	// Step 2: Encode the value length in the byte array.
 	// Hint, look at the Binary Layout of a Node in the same file.
-	binary.LittleEndian.PutUint16(arena.buffer[:], keyLength)
-	binary.LittleEndian.PutUint16(arena.buffer[:], valueLength)
+	binary.LittleEndian.PutUint16(arena.buffer[offset+keyLengthOffset:], keyLength)
+	binary.LittleEndian.PutUint16(arena.buffer[offset+valueLengthOffset:], valueLength)
 	binary.LittleEndian.PutUint32(arena.buffer[offset+nextOffsetOffset:], nullOffset)
 
 	// Serialize variable payload fields (Key bytes followed by Value bytes)
@@ -61,6 +63,8 @@ func newNode(arena *Arena, key kv.Key, value kv.Value) (Node, error) {
 	// Assignment 4
 	//Step 1: Copy the actual key.
 	//Step 2: Copy the actual value.
+	copy(arena.buffer[keyStart:keyEnd], encodedKey)
+	copy(arena.buffer[keyEnd:valueEnd], valueBytes)
 
 	return Node{offset: offset, arena: arena}, nil
 }
@@ -109,12 +113,15 @@ func (node Node) Next() Node {
 // SetNext atomically updates the next pointer offset stored in this node's header.
 func (node Node) SetNext(next Node) {
 	if !node.IsNull() {
+		ptr := (*uint32)(unsafe.Pointer(&node.arena.buffer[node.offset+nextOffsetOffset]))
+		atomic.StoreUint32(ptr, next.offset)
+
 		//Assignment 5
 		//Step 1: Atomically update the next-offset of the node (node is the receiver)
 		//Hint, you can use atomic.StoreUint32(ptr, next.offset)
 		//Hint, To use previous hint, all you need to do is get a pointer to the offset
 		//where the nodes' offset is stored.
 		//Hint, look at the Binary Layout of a Node.
-		//Learning: The only atomic operation is Storing the offset .. !!!!
+		//Learning: The only atomic operation is Loading and Storing the offset .. !!!!
 	}
 }

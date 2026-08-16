@@ -79,6 +79,11 @@ func (memtable *Memtable) Get(key kv.Key) (kv.Value, bool) {
 	//Assignment 3
 	//Step 1: Get the key and the value from entries
 	//Step 2: Ensure you check for empty Value (remember Delete :))
+	value, ok := memtable.entries.Get(key)
+	if !ok || value.IsEmpty() {
+		return kv.EmptyValue, false
+	}
+	return value, true
 }
 
 // Set sets the key/value pair in the system. It involves the following:
@@ -93,8 +98,7 @@ func (memtable *Memtable) Set(key kv.Key, value kv.Value) error {
 
 	//Assignment 1
 	//Step1: Store the key and the value in entries.
-	err :=
-	if err != nil {
+	if err := memtable.entries.Put(key, value); err != nil {
 		return err
 	}
 	return nil
@@ -106,7 +110,7 @@ func (memtable *Memtable) Set(key kv.Key, value kv.Value) error {
 func (memtable *Memtable) Delete(key kv.Key) error {
 	//Assignment 2
 	//Step1: Delete from entries, Hint: in LSM, deletes are appends.
-	return
+	return memtable.Set(key, kv.EmptyValue)
 }
 
 // Scan scans over the Memtable with the given inclusiveRange.
