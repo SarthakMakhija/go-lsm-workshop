@@ -1,18 +1,18 @@
 #### Memtable Assignments
 
-1. Assignment 1
+1. Assignment 1 (memtable.go)
 
 ```go
     memtable.entries.Put(key, value)
 ```
 
-2. Assignment 2
+2. Assignment 2 (memtable.go)
 
 ```go
     memtable.entries.Put(key, value)
 ```
 
-3. Assignment 3
+3. Assignment 3 (memtable.go)
 
 ```go
     value, ok := memtable.entries.Get(key)
@@ -24,24 +24,40 @@
 
 #### Arena + SortedLinkedList Assignments
 
-1. Assignment 1
+1. Assignment 1 (arena.go)
 
 ```go
-    nodeHeaderSize + uint32(keyLength) + valueLength
+    possibleNextOffset := arena.nextOffset.Load()
+    if arena.nextOffset.CompareAndSwap(possibleNextOffset, possibleNextOffset+size) {
+        return possibleNextOffset, nil
+    }
 ```
 
-2. Assignment 2
+2. Assignment 2 (node.go)
+
+```go
+    nodeSize := nodeHeaderSize + uint32(keyLength) + valueLength
+``
+
+3. Assignment 3 (node.go)
 
 ```go
     binary.LittleEndian.PutUint16(arena.buffer[offset+keyLenOffset:], keyLength)
     binary.LittleEndian.PutUint32(arena.buffer[offset+valLenOffset:], valueLength)
 ```
 
-3. Assignment 3
+4. Assignment 4 (node.go)
 
 ```go
     copy(arena.buffer[keyStart:keyEnd], encodedKey)
     copy(arena.buffer[keyEnd:valEnd], valBytes)
+```
+
+5. Assignment 5 (node.go)
+
+```go
+    ptr := (*uint32)(unsafe.Pointer(&node.arena.buffer[node.offset+nextOffsetOffset]))
+	atomic.StoreUint32(ptr, next.offset)
 ```
 
 #### WAL Assignments

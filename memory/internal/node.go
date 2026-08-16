@@ -3,6 +3,8 @@ package internal
 import (
 	"encoding/binary"
 	"go-lsm-workshop/kv"
+	"sync/atomic"
+	"unsafe"
 )
 
 /**
@@ -28,14 +30,14 @@ func newNode(arena *Arena, key kv.Key, value kv.Value) (Node, error) {
 	encodedKey := key.EncodedBytes()
 	valueBytes := value.Bytes()
 
-	//Assignment 1
+	//Assignment 2
 	//Step 1: Identify the total nodeSize.
 	//Hint, Each node is a composition of Key & Value.
 	//Key and Value are variable length data types, so you should be able to encode them in such a way,
 	//that you are able to decode the actual key.
 	keyLength := uint16(len(encodedKey))
 	valueLength := uint32(len(valueBytes))
-	nodeSize := nodeHeaderSize + uint32(keyLength) + valueLength
+	nodeSize :=
 
 	//Question: Are you really allocating or just asking for the node offset?
 	offset, err := arena.allocate(nodeSize)
@@ -43,9 +45,9 @@ func newNode(arena *Arena, key kv.Key, value kv.Value) (Node, error) {
 		return Node{offset: nullOffset, arena: arena}, err
 	}
 
-	// 1. Serialize fixed header fields
+	// Serialize fixed header fields
 
-	// Assignment 2
+	// Assignment 3
 	// Step 1: Encode the key length in the byte array.
 	// Step 2: Encode the value length in the byte array.
 	// Hint, look at the Binary Layout of a Node in the same file.
@@ -53,12 +55,12 @@ func newNode(arena *Arena, key kv.Key, value kv.Value) (Node, error) {
 	binary.LittleEndian.PutUint32(arena.buffer[:], valueLength)
 	binary.LittleEndian.PutUint32(arena.buffer[offset+nextOffsetOffset:], nullOffset)
 
-	// 2. Serialize variable payload fields (Key bytes followed by Value bytes)
+	// Serialize variable payload fields (Key bytes followed by Value bytes)
 	keyStart := offset + nodeHeaderSize
 	keyEnd := keyStart + uint32(keyLength)
 	valueEnd := keyEnd + valueLength
 
-	// Assignment 3
+	// Assignment 4
 	//Step 1: Copy the actual key.
 	//Step 2: Copy the actual value.
 
@@ -106,11 +108,15 @@ func (node Node) Next() Node {
 	return nodeAt(node.arena, nextOffset)
 }
 
-// SetNext updates the next pointer offset stored in this node's header.
+// SetNext atomically updates the next pointer offset stored in this node's header.
 func (node Node) SetNext(next Node) {
 	if !node.IsNull() {
-		binary.LittleEndian.PutUint32(
-			node.arena.buffer[node.offset+nextOffsetOffset:node.offset+nextOffsetOffset+nextOffsetSize], next.offset,
-		)
+		//Assignment 5
+		//Step 1: Atomically update the next-offset of the node (node is the receiver)
+		//Hint, you can use atomic.StoreUint32(ptr, next.offset)
+		//Hint, To use previous hint, all you need to do is get a pointer to the offset
+		//where the nodes' offset is stored.
+		//Hint, look at the Binary Layout of a Node.
+		//Learning: The only atomic operation is Storing the offset .. !!!!
 	}
 }
