@@ -50,6 +50,10 @@ func Recover(path string, callback func(key kv.Key, value kv.Value)) (*WAL, erro
 
 		//Assignment 2
 		//Step1: Decode key and value
+		var key []byte = nil
+		var value []byte = nil
+		var keySize uint16 = 0
+		var valueSize uint16 = 0
 
 		callback(kv.DecodeFrom(key), kv.NewValue(value))
 		bytes = bytes[uint16(block.ReservedKeySize)+keySize+uint16(block.ReservedValueSize)+valueSize:]
@@ -67,11 +71,12 @@ func Recover(path string, callback func(key kv.Key, value kv.Value)) (*WAL, erro
 */
 func (wal *WAL) Append(key kv.Key, value kv.Value) error {
 	buffer := make([]byte, key.EncodedSizeInBytes()+value.SizeInBytes()+block.ReservedKeySize+block.ReservedValueSize)
+	_ = buffer
 
 	//Assignment 1
 	//Step1: Encode key and value
 	//Step2: Write encoded data to the WAL file.
-
+	var err error = nil
 	return err
 }
 
