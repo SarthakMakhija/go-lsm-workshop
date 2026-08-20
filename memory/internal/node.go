@@ -84,7 +84,7 @@ func (node Node) Key() kv.Key {
 	if node.IsNull() {
 		return kv.EmptyKey
 	}
-	keyLength := binary.LittleEndian.Uint16(node.arena.buffer[node.offset+keyLengthOffset : node.offset+keyLengthOffset+keyLengthSize])
+	keyLength := binary.LittleEndian.Uint16(node.arena.buffer[node.offset+keyLengthOffset:])
 	keyBytes := node.arena.bytes(node.offset+nodeHeaderSize, uint32(keyLength))
 	return kv.DecodeFrom(keyBytes)
 }
@@ -94,8 +94,8 @@ func (node Node) Value() kv.Value {
 	if node.IsNull() {
 		return kv.EmptyValue
 	}
-	keyLen := uint32(binary.LittleEndian.Uint16(node.arena.buffer[node.offset+keyLengthOffset : node.offset+keyLengthOffset+keyLengthSize]))
-	valueLength := uint32(binary.LittleEndian.Uint16(node.arena.buffer[node.offset+valueLengthOffset : node.offset+valueLengthOffset+valueLengthSize]))
+	keyLen := uint32(binary.LittleEndian.Uint16(node.arena.buffer[node.offset+keyLengthOffset:]))
+	valueLength := uint32(binary.LittleEndian.Uint16(node.arena.buffer[node.offset+valueLengthOffset:]))
 	valueStart := node.offset + nodeHeaderSize + keyLen
 	valueBytes := node.arena.bytes(valueStart, valueLength)
 	return kv.NewValue(valueBytes)
