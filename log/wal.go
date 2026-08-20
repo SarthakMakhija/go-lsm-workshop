@@ -1,7 +1,6 @@
 package log
 
 import (
-	"encoding/binary"
 	"fmt"
 	"go-lsm-workshop/kv"
 	"go-lsm-workshop/table/block"
@@ -77,11 +76,11 @@ func (wal *WAL) Append(key kv.Key, value kv.Value) error {
 	//Assignment 1
 	//Step1: Encode key and value
 	//Step2: Write encoded data to the WAL file.
-	binary.LittleEndian.PutUint16(buffer[0:], uint16(key.EncodedSizeInBytes()))
-	copy(buffer[block.ReservedKeySize:], key.EncodedBytes())
-
-	binary.LittleEndian.PutUint16(buffer[block.ReservedKeySize+key.EncodedSizeInBytes():], uint16(value.SizeInBytes()))
-	copy(buffer[block.ReservedKeySize+key.EncodedSizeInBytes()+block.ReservedValueSize:], value.Bytes())
+	writer := newByteWriter(buffer)
+	writer.uint16(uint16(key.EncodedSizeInBytes()))
+	writer.bytes(key.EncodedBytes())
+	writer.uint16(uint16(value.SizeInBytes()))
+	writer.bytes(value.Bytes())
 
 	_, err := wal.file.Write(buffer)
 	return err
