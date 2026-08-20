@@ -77,6 +77,44 @@ func TestAppendToWALAndRecoverFromWALPath(t *testing.T) {
 	assert.Equal(t, keyTimestamps["kv"], uint64(5))
 }
 
+// TestAppendToWALAndRecoverFromWALPathWithRecordLargerThan64KB is a regression test.
+// The old Recover loop computed offsets like uint16(ReservedKeySize)+keySize+... entirely
+// in uint16 arithmetic, which silently wraps once a single record's cumulative offset
+// exceeds 65535 (even though each individual length still fits in a uint16). The
+// byteReader-based rewrite tracks position as an int, so it decodes such records correctly.
+func TestAppendToWALAndRecoverFromWALPathWithRecordLargerThan64KB(t *testing.T) {
+	walPath := filepath.Join(".", "TestAppendToWALAndRecoverFromWALPathWithRecordLargerThan64KB.log")
+	wal, err := newWAL(walPath)
+
+	assert.Nil(t, err)
+	defer func() {
+		_ = os.Remove(walPath)
+	}()
+
+	largeKey := string(make([]byte, 40000))
+	largeValue := string(make([]byte, 30000))
+
+	assert.Nil(t, wal.Append(kv.NewStringKeyWithTimestamp(largeKey, 7), kv.NewStringValue(largeValue)))
+	assert.Nil(t, wal.Append(kv.NewStringKeyWithTimestamp("consensus", 8), kv.NewStringValue("raft")))
+
+	_ = wal.Sync()
+	wal.Close()
+
+	keyValues := make(map[string]string)
+	_, err = Recover(walPath, func(key kv.Key, value kv.Value) {
+		keyValues[key.RawString()] = value.String()
+	})
+	assert.Nil(t, err)
+
+	value, ok := keyValues[largeKey]
+	assert.True(t, ok)
+	assert.Equal(t, largeValue, value)
+
+	value, ok = keyValues["consensus"]
+	assert.True(t, ok)
+	assert.Equal(t, "raft", value)
+}
+
 func TestDeleteWALFile(t *testing.T) {
 	walPath := filepath.Join(".", "TestDeleteWALFile.log")
 	wal, err := newWAL(walPath)
