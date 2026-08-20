@@ -44,6 +44,7 @@ func newNode(arena *Arena, key kv.Key, value kv.Value) (Node, error) {
 	if err != nil {
 		return Node{offset: nullOffset, arena: arena}, err
 	}
+	node := Node{offset: offset, arena: arena}
 
 	// Serialize fixed header fields
 
@@ -55,18 +56,17 @@ func newNode(arena *Arena, key kv.Key, value kv.Value) (Node, error) {
 	binary.LittleEndian.PutUint16(arena.buffer[offset+valueLengthOffset:], valueLength)
 	binary.LittleEndian.PutUint32(arena.buffer[offset+nextOffsetOffset:], nullOffset)
 
-	// Serialize variable payload fields (Key bytes followed by Value bytes)
-	keyStart := offset + nodeHeaderSize
-	keyEnd := keyStart + uint32(keyLength)
-	valueEnd := keyEnd + uint32(valueLength)
+	// Serialize variable payload fields (Key bytes followed by Value bytes).
+	// Header is already written above, so keyBytes()/valueBytes() resolve the
+	// same boundaries a reader would compute.
 
 	// Assignment 4
 	//Step 1: Copy the actual key.
 	//Step 2: Copy the actual value.
-	copy(arena.buffer[keyStart:keyEnd], encodedKey)
-	copy(arena.buffer[keyEnd:valueEnd], valueBytes)
+	copy(node.keyBytes(), encodedKey)
+	copy(node.valueBytes(), valueBytes)
 
-	return Node{offset: offset, arena: arena}, nil
+	return node, nil
 }
 
 // nodeAt creates a Node handle referencing an existing offset in the arena.
