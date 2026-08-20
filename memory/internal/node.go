@@ -79,6 +79,27 @@ func (node Node) IsNull() bool {
 	return node.offset == nullOffset
 }
 
+// keyLength returns the length of the key payload stored in this node's header.
+func (node Node) keyLength() uint16 {
+	return binary.LittleEndian.Uint16(node.arena.buffer[node.offset+keyLengthOffset:])
+}
+
+// valueLength returns the length of the value payload stored in this node's header.
+func (node Node) valueLength() uint16 {
+	return binary.LittleEndian.Uint16(node.arena.buffer[node.offset+valueLengthOffset:])
+}
+
+// keyBytes returns the raw key payload bytes.
+func (node Node) keyBytes() []byte {
+	return node.arena.bytes(node.offset+nodeHeaderSize, uint32(node.keyLength()))
+}
+
+// valueBytes returns the raw value payload bytes.
+func (node Node) valueBytes() []byte {
+	valueStart := node.offset + nodeHeaderSize + uint32(node.keyLength())
+	return node.arena.bytes(valueStart, uint32(node.valueLength()))
+}
+
 // Key decodes and returns the versioned kv.Key from the node.
 func (node Node) Key() kv.Key {
 	if node.IsNull() {
