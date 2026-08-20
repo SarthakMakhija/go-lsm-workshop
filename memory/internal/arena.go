@@ -85,7 +85,7 @@ func (arena *Arena) allocate(size uint32) (uint32, error) {
 	}
 }
 
-// bytes returns a slice referencing [offset, nextOffset+size] within the arena.
+// bytes returns a slice referencing [offset, offset+size) within the arena.
 func (arena *Arena) bytes(offset, size uint32) []byte {
 	if offset == nullOffset {
 		return nil
