@@ -105,9 +105,7 @@ func (node Node) Key() kv.Key {
 	if node.IsNull() {
 		return kv.EmptyKey
 	}
-	keyLength := binary.LittleEndian.Uint16(node.arena.buffer[node.offset+keyLengthOffset:])
-	keyBytes := node.arena.bytes(node.offset+nodeHeaderSize, uint32(keyLength))
-	return kv.DecodeFrom(keyBytes)
+	return kv.DecodeFrom(node.keyBytes())
 }
 
 // Value extracts and returns the kv.Value from the node.
@@ -115,11 +113,7 @@ func (node Node) Value() kv.Value {
 	if node.IsNull() {
 		return kv.EmptyValue
 	}
-	keyLen := uint32(binary.LittleEndian.Uint16(node.arena.buffer[node.offset+keyLengthOffset:]))
-	valueLength := uint32(binary.LittleEndian.Uint16(node.arena.buffer[node.offset+valueLengthOffset:]))
-	valueStart := node.offset + nodeHeaderSize + keyLen
-	valueBytes := node.arena.bytes(valueStart, valueLength)
-	return kv.NewValue(valueBytes)
+	return kv.NewValue(node.valueBytes())
 }
 
 // Next returns the handle of the next connected Node in the linked list.
