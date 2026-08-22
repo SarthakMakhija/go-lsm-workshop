@@ -52,6 +52,9 @@ func (builder *SSTableBuilder) Add(key kv.Key, value kv.Value) {
 
 	//Assignment 1
 	//Step1: Add the key-value pair to the block builder.
+	if builder.blockBuilder.Add(key, value) {
+		return
+	}
 
 	builder.finishBlock()
 	builder.startNewBlockBuilder(key)
@@ -85,8 +88,13 @@ func (builder *SSTableBuilder) Build(id uint64, rootPath string) (*SSTable, erro
 
 	//Assignment 3
 	//Step1: Write allBlocksData in the buffer
+	buffer.Write(builder.allBlocksData)
+
 	//Step2: Write block meta-list
+	buffer.Write(builder.blockMetaList.Encode())
+
 	//Step3: Write the starting offset of the block meta-section
+	buffer.Write(blockMetaStartingOffset())
 
 	filter := builder.bloomFilterBuilder.Build(bloom.FalsePositiveRate)
 	encodedFilter, err := filter.Encode()
@@ -94,10 +102,14 @@ func (builder *SSTableBuilder) Build(id uint64, rootPath string) (*SSTable, erro
 		return nil, err
 	}
 
+	//size of the buffer before the bloom filter was written to it
 	bloomFilterStartingOffset := bloomStartingOffset(buffer)
 
 	//Step4: Write the bloom filter
+	buffer.Write(encodedFilter)
+
 	//Step5: Write the starting offset of the bloom filter
+	buffer.Write(bloomFilterStartingOffset)
 
 	file, err := CreateAndWrite(SSTableFilePath(id, rootPath), buffer.Bytes())
 	if err != nil {
@@ -130,8 +142,16 @@ func (builder SSTableBuilder) EstimatedSize() int {
 func (builder *SSTableBuilder) finishBlock() {
 	//Assignment 2
 	//Step1: Encode the block using blockBuilder.
+	encodedBlock := builder.blockBuilder.Build().Encode()
 	//Step2: Store the block.Meta in the block meta-list.
+	builder.blockMetaList.Add(block.Meta{
+		BlockStartingOffset: uint32(len(builder.allBlocksData)),
+		StartingKey:         builder.startingKey,
+		EndingKey:           builder.endingKey,
+	})
+
 	//Step3: Collect the encoded data of the current block in allBlocksData.
+	builder.allBlocksData = append(builder.allBlocksData, encodedBlock...)
 }
 
 // startNewBlockBuilder creates a new instance of SSTableBuilder.

@@ -45,7 +45,7 @@ type StorageOptions struct {
 type StorageState struct {
 	currentMemtable *memory.Memtable
 	//oldest to latest immutable memtable.
-	immutableMemtables []*memory.Memtable
+	immutableMemtables []*memory.Memtable //arraylist
 	idGenerator        *SSTableIdGenerator
 	manifest           *manifest.Manifest
 	ssTableCleaner     *table.SSTableCleaner
@@ -407,6 +407,7 @@ func (storageState *StorageState) spawnMemtableFlush() {
 	}
 
 	timer := time.NewTimer(storageState.options.FlushMemtableDuration)
+	//imagine a virtual thread / or even a thread
 	go func() {
 		for {
 			select {

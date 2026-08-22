@@ -21,7 +21,7 @@ func newBlock(data []byte, lastDataIndex int, keyValueBeginOffsets []uint16) Blo
 	return Block{
 		data:                 data,
 		keyValueBeginOffsets: keyValueBeginOffsets,
-		lastDataIndex:        lastDataIndex,
+		lastDataIndex:        lastDataIndex, //after lastDataIndex, I will add begin offsets of k-v pairs
 	}
 }
 
@@ -34,7 +34,7 @@ func newBlock(data []byte, lastDataIndex int, keyValueBeginOffsets []uint16) Blo
   <--------------------------Encoded data---------------------------><-- Begin offsets of keys --><-- Start of offsets --><-Number of begin offsets->
 */
 func (block Block) Encode() []byte {
-	data := block.data
+	data := block.data //4096
 	copy(data[block.lastDataIndex:], block.encodeKeyValueBeginOffsets())
 
 	binary.LittleEndian.PutUint16(data[len(data)-Uint16Size:], uint16(len(block.keyValueBeginOffsets)))

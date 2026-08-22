@@ -131,9 +131,8 @@ func (table *SSTable) SeekToFirst() (*Iterator, error) {
 func (table *SSTable) SeekToKey(key kv.Key) (*Iterator, error) {
 	//Assignment 2
 	//Step1: Locate the block which may contain the desired key
-	
-	_, blockIndex := 
 
+	_, blockIndex := table.blockMetaList.MaybeBlockMetaContaining(key)
 
 	readBlock, err := table.readBlock(blockIndex)
 	if err != nil {
@@ -216,7 +215,7 @@ func (table *SSTable) readBlock(blockIndex int) (block.Block, error) {
 	//Assignment 1
 	//Step1: Read the buffer (which represents the block) from disk.
 
-	n, err := 
+	n, err := table.file.Read(int64(startingOffset), buffer)
 	if err != nil {
 		return block.Block{}, err
 	}

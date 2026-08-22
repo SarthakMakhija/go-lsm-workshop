@@ -16,7 +16,7 @@ type Meta struct {
 
 // MetaList is a collection of metadata about multiple blocks.
 type MetaList struct {
-	list []Meta
+	list []Meta //10 entries
 }
 
 // NewBlockMetaList creates a new instance of MetaList.
@@ -92,15 +92,33 @@ func (metaList *MetaList) Length() int {
 func (metaList *MetaList) MaybeBlockMetaContaining(key kv.Key) (Meta, int) {
 
 	//Assignment 3
-	//Step1: Perform binary search on the MetaList and return the return the instance of Meta
+	//Step1: Perform binary search on the MetaList and return the instance of Meta
 	//where the given key is greater than or equal to the starting key.
 	//Hint: Use CompareKeysWithDescendingTimestamp for key comparison.
 
 	low, high := 0, metaList.Length()-1
 	possibleIndex := low
 	for low <= high {
+		mid := low + (high-low)/2  //mid represents the mid-point into the metalist
+		meta := metaList.list[mid] //get the meta at mid
 
+		switch key.CompareKeysWithDescendingTimestamp(meta.StartingKey) {
+		case -1:
+			//key = searchKey, is smaller that the key present in the meta at mid
+			high = mid - 1
+		case 0:
+			return meta, mid
+		case 1:
+			//key = searchKey, is greater that the key present in the meta at mid
+			//this means key maybe present in the disk block corresponding to
+			//the meta[mid]
+			//or, it is possible that the key may lie to the right of mid;
+			//search range should be mid + 1 -> high
+			possibleIndex = mid
+			low = mid + 1
+		}
 	}
+
 	return metaList.list[possibleIndex], possibleIndex
 }
 
