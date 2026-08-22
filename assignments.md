@@ -86,7 +86,7 @@
 
 #### SSTableBuilder Assignments
 
-1. Assignment 1
+1. Assignment 1 (table/builder.go)
 
 ```go
     if builder.blockBuilder.Add(key, value) {
@@ -94,7 +94,7 @@
 	}
 ```
 
-2. Assignment 2
+2. Assignment 2 (table/builder.go)
 
 ```go
     encodedBlock := builder.blockBuilder.Build().Encode()
@@ -106,7 +106,7 @@
 	builder.allBlocksData = append(builder.allBlocksData, encodedBlock...)
 ```
 
-3. Assignment 3
+3. Assignment 3 (table/builder.go)
 
 ```go
     buffer.Write(builder.allBlocksData)          //data blocks
@@ -119,7 +119,7 @@
 
 #### BlockBuilder Assignments
 
-1. Assignment 1
+1. Assignment 1 (block/builder.go)
 
 ```go
     binary.LittleEndian.PutUint16(keyValueBuffer[:], uint16(key.EncodedSizeInBytes()))
@@ -131,7 +131,7 @@
 
 #### Bloom filter Assignments
 
-1. Assignment 1
+1. Assignment 1 (filter.go)
 
 ```go
 for index := 0; index < len(positions); index++ {
@@ -140,7 +140,7 @@ for index := 0; index < len(positions); index++ {
 }
 ```
 
-2. Assignment 2
+2. Assignment 2 (filter.go)
 
 ```go
 for index := 0; index < len(positions); index++ {
@@ -153,19 +153,19 @@ for index := 0; index < len(positions); index++ {
 
 #### SSTable Assignments
 
-1. Assignment 1
+1. Assignment 1 (table.go)
 
 ```go
     table.file.Read(int64(startingOffset), buffer)
 ```
 
-2. Assignment 2
+2. Assignment 2 (filter.go)
 
 ```go
     table.blockMetaList.MaybeBlockMetaContaining(key)
 ```
 
-3. Assignment 3
+3. Assignment 3  (meta.go)
 
 ```go
     mid := low + (high-low)/2
