@@ -52,7 +52,7 @@ func (compaction SimpleLeveledCompaction) CompactionDescription(stateSnapshot st
 
 		//Assignment 1
 		//Step1: Compute the ratio as percentage.
-		countRatioPercentage := 
+		countRatioPercentage := (float64(ssTableCountByLevel[lowerLevel]) / float64(ssTableCountByLevel[level])) * 100
 		if countRatioPercentage < float64(compaction.options.NumberOfSSTablesRatioPercentage) {
 			println("Triggering simple leveled compaction between levels ", level, lowerLevel)
 			var upperLevel int

@@ -68,7 +68,7 @@ func (compaction *Compaction) compact(description meta.SimpleLeveledCompactionDe
 
 	//Assignment 2
 	//Step1: Create an iterator. (Use merge iterator)
-	return
+	return compaction.ssTablesFromIterator(iterator.NewMergeIterator(iterators, iterator.NoOperationOnCloseCallback))
 }
 
 // ssTablesFromIterator creates a slice of table.SSTable (/new SSTables) from the given iterator.
@@ -102,6 +102,12 @@ func (compaction *Compaction) ssTablesFromIterator(iterator iterator.Iterator) (
 		if iterator.Key().Timestamp() <= maxBeginTimestamp {
 			//Assignment 3
 			//Step 1: Skip the key
+			if sameAsLastRawKey && !firstKeyOccurrence {
+				if err := iterator.Next(); err != nil {
+					return nil, err
+				}
+				continue
+			}
 			firstKeyOccurrence = false
 		}
 		if int64(ssTableBuilder.EstimatedSize()) >= compaction.options.SSTableSizeInBytes && !sameAsLastRawKey {
