@@ -67,7 +67,7 @@ func (compaction *Compaction) compact(description meta.SimpleLeveledCompactionDe
 	iterators := append(upperLevelSSTableIterator, lowerLevelSSTableIterator...)
 
 	//Assignment 2
-	//Step1: Create an iterator.
+	//Step1: Create an iterator. (Use merge iterator)
 	return
 }
 

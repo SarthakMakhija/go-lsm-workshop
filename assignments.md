@@ -183,19 +183,19 @@ for index := 0; index < len(positions); index++ {
 
 #### Transactions Assignments
 
-1. Assignment 1
+1. Assignment 1 (txn/transaction.go)
 
 ```go
     beginTimestamp := oracle.nextTimestamp - 1
 ```
 
-2. Assignment 2
+2. Assignment 2 (txn/oracle.go)
 
 ```go
     commitTimestamp := oracle.nextTimestamp
 ```
 
-3. Assignment 3
+3. Assignment 3 (txn/oracle.go)
 
 ```go
     for _, committedTransaction := range oracle.readyToCommitTransactions {
@@ -210,19 +210,19 @@ for index := 0; index < len(positions); index++ {
 	}
 ```
 
-4. Assignment 4:
+4. Assignment 4: (txn/transaction.go)
 
 ```go
     transaction.trackReads(key)
 ```
 
-5. Assignment 5:
+5. Assignment 5: (txn/transaction.go)
 
 ```go
     transaction.oracle.executor.submit(kv.NewTimestampedBatchFrom(*transaction.batch, commitTimestamp)
 ```
 
-6. Assignment 6:
+6. Assignment 6: (txn/executor.go)
 
 ```go
     executor.state.Set(executionRequest.batch)
@@ -232,19 +232,19 @@ for index := 0; index < len(positions); index++ {
 
 #### Compaction
 
-1. Assignment 1:
+1. Assignment 1: (compact/simple_leveled.go)
 
 ```go
     (float64(ssTableCountByLevel[lowerLevel]) / float64(ssTableCountByLevel[level])) * 100
 ```
 
-2. Assignment 2:
+2. Assignment 2: (compact/compaction.go)
 
 ```go
     compaction.ssTablesFromIterator(iterator.NewMergeIterator(iterators, iterator.NoOperationOnCloseCallback))
 ```
 
-3. Assignment 3:
+3. Assignment 3: (compact/compaction.go)
 
 ```go
     if sameAsLastRawKey && !firstKeyOccurrence {
