@@ -183,7 +183,7 @@ for index := 0; index < len(positions); index++ {
 
 #### Transactions Assignments
 
-1. Assignment 1 (txn/transaction.go)
+1. Assignment 1 (txn/oracle.go)
 
 ```go
     beginTimestamp := oracle.nextTimestamp - 1

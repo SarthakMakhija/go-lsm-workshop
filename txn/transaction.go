@@ -80,9 +80,11 @@ func (transaction *Transaction) Get(key []byte) (kv.Value, bool) {
 	if transaction.readonly {
 		return transaction.state.Get(versionedKey)
 	}
-	
+
 	//Assignment 4:
 	//Step1: Track the keys read by the transaction.
+
+	transaction.trackReads(key)
 
 	if value, ok := transaction.batch.Get(key); ok {
 		return value, true
@@ -165,7 +167,10 @@ func (transaction *Transaction) Commit() (*future.Future, error) {
 
 	//Assignment 5:
 	//Step1: Send the transaction to be applied serially.
-	return , nil
+	return transaction.oracle.executor.submit(
+		kv.NewTimestampedBatchFrom(*transaction.batch, commitTimestamp),
+		commitCallback,
+	), nil
 }
 
 // trackReads keeps a track of all the keys read in the Readwrite transaction.

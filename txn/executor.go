@@ -43,14 +43,14 @@ func (executor *Executor) start() {
 		case executionRequest := <-executor.incomingChannel:
 			//Assignment 6:
 			//Step1: Apply the batch the state.
-			err :=
-				executionRequest.callback()
+			err := executor.state.Set(executionRequest.batch)
+			executionRequest.callback()
 			if err != nil {
 				//Step2: Complete the future with error.
-
+				executionRequest.future.MarkDoneAsError(err)
 			} else {
 				//Step3: Complete the future with success.
-
+				executionRequest.future.MarkDoneAsOk()
 			}
 		case <-executor.stopChannel:
 			close(executor.incomingChannel)
